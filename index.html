@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>אל ניניו — מרכז בקרה אקלימי</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════
+     מסך פתיחה
+═══════════════════════════════════════════ -->
+<section id="screen-opening" class="screen active">
+  <div class="opening-bg">
+    <div class="stars" id="stars-container"></div>
+    <div class="waves-wrap">
+      <div class="wave wave-1"></div>
+      <div class="wave wave-2"></div>
+      <div class="wave wave-3"></div>
+    </div>
+  </div>
+  <div class="opening-inner">
+    <div class="opening-header">
+      <div class="badge-alert">⚠ דוח אקלים חסוי ⚠</div>
+      <h1 class="main-title">אל ניניו</h1>
+      <p class="main-subtitle">מרכז הבקרה האקלימי</p>
+    </div>
+    <div class="story-card">
+      <div class="story-icon">🎣</div>
+      <h2>סיפור הדייגים</h2>
+      <p>
+        דייגי פרו ידעו זה מאות שנים: מדי כמה שנים, בדצמבר,
+        משהו משתנה. המים מתחממים, הדגים נעלמים, ובמקומם
+        מגיעים גשמים שוטפים לאדמה הצחיחה.
+      </p>
+      <p>
+        הם קראו לתופעה <strong>„אל ניניו"</strong> — הילד הנוצרי —
+        כי הגיעה סביב חג המולד. הם לא ידעו שגילו כוח
+        שמשפיע על כל כדור הארץ.
+      </p>
+      <p>
+        <strong>המשימה שלך:</strong> להפוך למטאורולוג צעיר ולפצח
+        את אחת התופעות האקלימיות הגדולות בעולם — צעד אחר צעד.
+      </p>
+    </div>
+    <button class="btn-primary btn-large" onclick="startMission()">
+      קבל את המשימה ←
+    </button>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     מסך לוח מחוונים
+═══════════════════════════════════════════ -->
+<section id="screen-dashboard" class="screen">
+  <div class="dash-header">
+    <div class="dash-title-row">
+      <h1>🌊 מרכז בקרה — מערכת חיזוי אל ניניו</h1>
+      <button class="btn-glossary" onclick="openGlossary()">📖 מילון מושגים</button>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-labels">
+        <span id="progress-text">0 מתוך 9 תחנות הופעלו</span>
+        <span id="progress-pct">0%</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+    </div>
+  </div>
+  <div class="stations-grid" id="stations-grid"></div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     מסך כוחות (שלבים 1–3)
+═══════════════════════════════════════════ -->
+<section id="screen-forces" class="screen">
+  <div class="stage-header">
+    <button class="btn-back" onclick="showDashboard()">← לוח מחוונים</button>
+    <div class="stage-badges" id="forces-badges">
+      <span class="stage-badge" id="fbadge-1">שלב 1</span>
+      <span class="stage-badge" id="fbadge-2">שלב 2</span>
+      <span class="stage-badge" id="fbadge-3">שלב 3</span>
+    </div>
+    <div class="sub-step-counter" id="forces-step-counter">שלב 1 מתוך 3</div>
+  </div>
+
+  <!-- תת-שלב 1: לחץ אוויר -->
+  <div class="substep" id="forces-s1">
+    <h2 class="stage-title">כוח 1: לחץ אוויר</h2>
+    <p class="stage-tagline">אוויר זורם מאזור לחץ גבוה לאזור לחץ נמוך — כך נוצרת רוח</p>
+
+    <div class="forces-lab">
+      <div class="forces-diagram-wrap">
+        <!-- אוקיינוס — direction:ltr לדיוק גיאוגרפי -->
+        <div class="forces-ocean-diagram" style="direction:ltr">
+          <div class="fod-label fod-west">🌴 אינדונזיה<br><small>מערב</small></div>
+
+          <div class="fod-center">
+            <div class="drop-zone" id="dz-west" data-expects="L" onclick="placePressureInZone('west')">
+              <div class="dz-hint" id="dz-west-hint">לחץ לכאן אחרי בחירה</div>
+            </div>
+            <div class="fod-ocean-body">
+              <canvas id="wind-canvas" width="340" height="90"></canvas>
+              <div class="ocean-surface-label">פני האוקיינוס הפסיפי</div>
+            </div>
+            <div class="drop-zone" id="dz-east" data-expects="H" onclick="placePressureInZone('east')">
+              <div class="dz-hint" id="dz-east-hint">לחץ לכאן אחרי בחירה</div>
+            </div>
+          </div>
+
+          <div class="fod-label fod-east">🐟 פרו<br><small>מזרח</small></div>
+        </div>
+
+        <div class="pressure-toolbox">
+          <p class="toolbox-title">בחר סמל לחץ ואז לחץ על האזור המתאים:</p>
+          <div class="pressure-items">
+            <div class="pressure-item" id="item-H" onclick="selectPressureItem('H')">
+              <span class="p-badge p-high">H</span>
+              <span class="p-name">לחץ גבוה</span>
+              <span class="p-desc">אוויר יורד ← יבש וצח</span>
+            </div>
+            <div class="pressure-item" id="item-L" onclick="selectPressureItem('L')">
+              <span class="p-badge p-low">L</span>
+              <span class="p-name">לחץ נמוך</span>
+              <span class="p-desc">אוויר עולה ← עננים וגשם</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- שאלה סגורה (שומר סף) -->
+    <div class="question-block q-closed" id="q-s1" style="display:none">
+      <div class="q-header">🧠 שאלת חשיבה</div>
+      <p class="q-text">מה גורם לאוויר לנוע ממקום למקום?</p>
+      <div class="mc-opts">
+        <button class="mc-opt" data-ok="false" onclick="answerMC(this,'q-s1','forces-s1-done')">טמפרטורה בלבד</button>
+        <button class="mc-opt" data-ok="true"  onclick="answerMC(this,'q-s1','forces-s1-done')">הפרש לחצים בין אזורים</button>
+        <button class="mc-opt" data-ok="false" onclick="answerMC(this,'q-s1','forces-s1-done')">לחות האוויר</button>
+      </div>
+      <div class="q-feedback" id="fb-q-s1"></div>
+    </div>
+  </div>
+
+  <!-- תת-שלב 2: קוריוליס -->
+  <div class="substep" id="forces-s2" style="display:none">
+    <h2 class="stage-title">כוח 2: כוח קוריוליס</h2>
+    <p class="stage-tagline">סיבוב כדור הארץ מסיט את הרוח — ימינה בצפון, שמאלה בדרום</p>
+
+    <div class="coriolis-lab">
+      <div class="coriolis-svg-wrap">
+        <svg id="coriolis-svg" viewBox="0 0 420 320" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arrow-cyan" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+              <polygon points="0 0, 8 3, 0 6" fill="#48CAE4"/>
+            </marker>
+            <marker id="arrow-orange" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+              <polygon points="0 0, 8 3, 0 6" fill="#FF6B35"/>
+            </marker>
+          </defs>
+
+          <!-- כדור הארץ -->
+          <circle cx="210" cy="160" r="130" fill="#0A3055" stroke="#48CAE4" stroke-width="2"/>
+          <!-- קו משווה -->
+          <line x1="80" y1="160" x2="340" y2="160" stroke="#FFD166" stroke-width="1.5" stroke-dasharray="5,4"/>
+          <text x="350" y="164" fill="#FFD166" font-size="11" font-family="Arial">קו המשווה</text>
+          <!-- תוויות -->
+          <text x="210" y="105" text-anchor="middle" fill="#90CAF9" font-size="12" font-family="Arial">חצי כדור צפוני</text>
+          <text x="210" y="225" text-anchor="middle" fill="#90CAF9" font-size="12" font-family="Arial">חצי כדור דרומי</text>
+
+          <!-- חצים ישרים (לפני קוריוליס) -->
+          <g id="cor-straight">
+            <line x1="300" y1="115" x2="145" y2="115" stroke="#48CAE4" stroke-width="3" marker-end="url(#arrow-cyan)"/>
+            <line x1="300" y1="210" x2="145" y2="210" stroke="#48CAE4" stroke-width="3" marker-end="url(#arrow-cyan)"/>
+            <text x="220" y="108" text-anchor="middle" fill="#7EC8E3" font-size="10" font-family="Arial">מזרח → מערב</text>
+            <text x="220" y="228" text-anchor="middle" fill="#7EC8E3" font-size="10" font-family="Arial">מזרח → מערב</text>
+          </g>
+
+          <!-- חצים מוטים (אחרי קוריוליס) -->
+          <g id="cor-deflected" style="display:none">
+            <path d="M 300,115 Q 240,115 155,140" stroke="#FF6B35" stroke-width="3" fill="none" marker-end="url(#arrow-orange)"/>
+            <text x="200" y="108" text-anchor="middle" fill="#FF6B35" font-size="11" font-family="Arial" font-weight="bold">↘ סטייה ימינה</text>
+            <path d="M 300,210 Q 240,210 155,185" stroke="#FF6B35" stroke-width="3" fill="none" marker-end="url(#arrow-orange)"/>
+            <text x="200" y="230" text-anchor="middle" fill="#FF6B35" font-size="11" font-family="Arial" font-weight="bold">↗ סטייה שמאלה</text>
+          </g>
+
+          <!-- אינדיקטור סיבוב -->
+          <g id="cor-rotation" style="display:none">
+            <path d="M 175,50 A 40,40 0 0 1 245,50" stroke="#4CAF50" stroke-width="2" fill="none" marker-end="url(#arrow-green)"/>
+            <marker id="arrow-green" markerWidth="6" markerHeight="5" refX="5" refY="2.5" orient="auto">
+              <polygon points="0 0, 6 2.5, 0 5" fill="#4CAF50"/>
+            </marker>
+            <text x="210" y="42" text-anchor="middle" fill="#4CAF50" font-size="11" font-family="Arial">↺ סיבוב כדור הארץ</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="coriolis-controls">
+        <button class="btn-secondary" id="btn-coriolis" onclick="activateCoriolis()">
+          🌍 הוסף את סיבוב כדור הארץ
+        </button>
+        <div class="coriolis-result" id="cor-result" style="display:none">
+          <div class="result-row">✅ כוח קוריוליס הופעל!</div>
+          <div class="result-row">🔵 חצי כדור צפוני — הרוח נוטה <strong>ימינה</strong></div>
+          <div class="result-row">🔵 חצי כדור דרומי — הרוח נוטה <strong>שמאלה</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- שאלה סגורה -->
+    <div class="question-block q-closed" id="q-s2" style="display:none">
+      <div class="q-header">🧠 שאלת חשיבה</div>
+      <p class="q-text">האם כוח קוריוליס מסיט את הרוח באותו כיוון בכל מקום בכדור הארץ?</p>
+      <div class="mc-opts">
+        <button class="mc-opt" data-ok="false" onclick="answerMC(this,'q-s2','forces-s2-done')">כן, תמיד ימינה</button>
+        <button class="mc-opt" data-ok="false" onclick="answerMC(this,'q-s2','forces-s2-done')">כן, תמיד שמאלה</button>
+        <button class="mc-opt" data-ok="true"  onclick="answerMC(this,'q-s2','forces-s2-done')">לא — כיוון הסטייה הפוך בין שני חצאי הכדור</button>
+      </div>
+      <div class="q-feedback" id="fb-q-s2"></div>
+    </div>
+  </div>
+
+  <!-- תת-שלב 3: רוחות הסחר -->
+  <div class="substep" id="forces-s3" style="display:none">
+    <h2 class="stage-title">תוצאה: רוחות הסחר נוצרות</h2>
+    <p class="stage-tagline">שני הכוחות יחד יוצרים רוחות קבועות מממזרח למערב — עמוד השדרה של המערכת</p>
+
+    <div class="tradewinds-display" style="direction:ltr">
+      <div class="tw-end tw-west-label">מערב (אינדונזיה) 🌴</div>
+      <div class="tw-ocean">
+        <div class="tw-arrows-row top-row">
+          <div class="tw-arr" style="animation-delay:0s">←</div>
+          <div class="tw-arr" style="animation-delay:.25s">←</div>
+          <div class="tw-arr" style="animation-delay:.5s">←</div>
+          <div class="tw-arr" style="animation-delay:.75s">←</div>
+          <div class="tw-arr" style="animation-delay:1s">←</div>
+          <div class="tw-arr" style="animation-delay:1.25s">←</div>
+        </div>
+        <div class="tw-equator">— קו המשווה —</div>
+        <div class="tw-arrows-row bot-row">
+          <div class="tw-arr" style="animation-delay:.12s">←</div>
+          <div class="tw-arr" style="animation-delay:.37s">←</div>
+          <div class="tw-arr" style="animation-delay:.62s">←</div>
+          <div class="tw-arr" style="animation-delay:.87s">←</div>
+          <div class="tw-arr" style="animation-delay:1.12s">←</div>
+          <div class="tw-arr" style="animation-delay:1.37s">←</div>
+        </div>
+      </div>
+      <div class="tw-end tw-east-label">🐟 פרו (מזרח)</div>
+    </div>
+
+    <div class="forces-summary-box">
+      <h3>📌 סיכום: איך נבנית המערכת</h3>
+      <div class="fs-row">✅ <strong>לחץ גבוה בפרו (מזרח)</strong> ← אוויר יורד, שמים בהירים</div>
+      <div class="fs-row">✅ <strong>לחץ נמוך באינדונזיה (מערב)</strong> ← אוויר עולה, עננים וגשם</div>
+      <div class="fs-row">🌀 <strong>כוח קוריוליס</strong> ← מסיט ומייצב את כיוון הרוח</div>
+      <div class="fs-row result-row">🌬️ <strong>תוצאה: רוחות הסחר</strong> ← נושבות ממזרח למערב, דוחפות מים חמים מערבה</div>
+    </div>
+
+    <button class="btn-primary" onclick="completeForces()">
+      ✅ סיים שלבים 1–3 וחזור ללוח
+    </button>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     מסך ציר הזמן (שלבים 4–5)
+═══════════════════════════════════════════ -->
+<section id="screen-timeline" class="screen">
+  <div class="stage-header">
+    <button class="btn-back" onclick="showDashboard()">← לוח מחוונים</button>
+    <div class="stage-badges">
+      <span class="stage-badge" id="tbadge-4">שלב 4</span>
+      <span class="stage-badge" id="tbadge-5">שלב 5</span>
+    </div>
+  </div>
+
+  <h2 class="stage-title" id="tl-title">מצב רגיל — מחזור ווקר</h2>
+  <p class="stage-tagline" id="tl-tagline">האוקיינוס בשיווי משקל: מים חמים במערב, מים קרים ודגים במזרח</p>
+
+  <div class="tl-slider-row">
+    <span class="tl-sl-label normal-label">⚖ מצב רגיל</span>
+    <input type="range" id="tl-slider" min="0" max="100" value="0"
+           class="tl-slider" oninput="handleTimelineSlider(this.value)">
+    <span class="tl-sl-label warm-label">🔥 אל ניניו</span>
+  </div>
+  <div class="tl-slider-pct" id="tl-slider-pct">0% לאל ניניו</div>
+
+  <!-- תצוגת האוקיינוס — direction:ltr לדיוק גיאוגרפי -->
+  <div class="ocean-display-wrap" style="direction:ltr">
+    <!-- פאנל מערב: אינדונזיה -->
+    <div class="ocean-panel panel-west" id="panel-west">
+      <div class="panel-region-name">🌴 אינדונזיה<br><small>(מערב)</small></div>
+      <div class="panel-sky" id="sky-west">
+        <div class="cloud-icon" id="cloud-west">☁️ 🌧️</div>
+      </div>
+      <div class="panel-water" id="water-west">
+        <div class="water-temp" id="temp-west">~29°C</div>
+        <div class="water-label" id="wlabel-west">מים חמים</div>
+        <div class="fish-layer" id="fish-west"></div>
+      </div>
+      <div class="panel-desc" id="pdesc-west">גשמים כבדים · עננים · לחות גבוהה</div>
+    </div>
+
+    <!-- מחזור ווקר — מרכז -->
+    <div class="walker-center-panel">
+      <svg id="walker-svg" viewBox="0 0 180 220" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="wk-arr-top" markerWidth="7" markerHeight="6" refX="6" refY="3" orient="auto">
+            <polygon points="0 0, 7 3, 0 6" fill="#FFD166"/>
+          </marker>
+          <marker id="wk-arr-bot" markerWidth="7" markerHeight="6" refX="6" refY="3" orient="auto">
+            <polygon points="0 0, 7 3, 0 6" fill="#48CAE4"/>
+          </marker>
+        </defs>
+        <!-- גשר עליון: מערב ← מזרח (גובה) -->
+        <path id="wk-upper" d="M 25,110 Q 90,20 155,110"
+              stroke="#FFD166" stroke-width="2.5" fill="none"
+              stroke-dasharray="8,4" marker-end="url(#wk-arr-top)"/>
+        <!-- גשר תחתון: מזרח → מערב (פני הים) -->
+        <path id="wk-lower" d="M 155,145 Q 90,200 25,145"
+              stroke="#48CAE4" stroke-width="2.5" fill="none"
+              stroke-dasharray="8,4" marker-end="url(#wk-arr-bot)"/>
+        <!-- עלייה משמאל -->
+        <line x1="25" y1="145" x2="25" y2="115" stroke="#FFD166" stroke-width="2"
+              marker-end="url(#wk-arr-top)"/>
+        <!-- ירידה מימין -->
+        <line x1="155" y1="115" x2="155" y2="145" stroke="#48CAE4" stroke-width="2"
+              marker-end="url(#wk-arr-bot)"/>
+        <text x="90" y="130" text-anchor="middle" fill="#90CAF9" font-size="8" font-family="Arial">מחזור ווקר</text>
+      </svg>
+      <div class="walker-label" id="walker-label">פעיל</div>
+    </div>
+
+    <!-- פאנל מזרח: פרו -->
+    <div class="ocean-panel panel-east" id="panel-east">
+      <div class="panel-region-name">🐟 פרו<br><small>(מזרח)</small></div>
+      <div class="panel-sky" id="sky-east">
+        <div class="cloud-icon" id="cloud-east">☀️</div>
+      </div>
+      <div class="panel-water" id="water-east">
+        <div class="water-temp" id="temp-east">~20°C</div>
+        <div class="water-label" id="wlabel-east">מים קרים</div>
+        <div class="fish-layer" id="fish-east">🐟 🐟 🐟</div>
+      </div>
+      <div class="panel-desc" id="pdesc-east">שמש · מים קרים · שפע דגים</div>
+    </div>
+  </div>
+
+  <!-- חץ רוח (LTR) -->
+  <div class="wind-strip" id="wind-strip" style="direction:ltr">
+    <span class="wind-strip-label">← רוחות הסחר</span>
+    <div class="wind-arrows" id="wind-flow-arrows">
+      <span class="wfa" style="animation-delay:0s">←</span>
+      <span class="wfa" style="animation-delay:.3s">←</span>
+      <span class="wfa" style="animation-delay:.6s">←</span>
+      <span class="wfa" style="animation-delay:.9s">←</span>
+    </div>
+  </div>
+
+  <!-- שאלה פתוחה (מופיעה אחרי הזזת הסרגל ל-70+) -->
+  <div class="question-block q-open" id="q-tl" style="display:none">
+    <div class="q-header">💭 רגע לחשיבה</div>
+    <p class="q-text">מה לדעתך גרם לדגים להיעלם מחופי פרו?</p>
+    <textarea class="open-textarea" id="ans-tl" placeholder="כתוב את תשובתך כאן..."></textarea>
+    <button class="btn-secondary" onclick="submitOpen('tl')">שלח תשובה</button>
+    <div class="expert-ans" id="exp-tl" style="display:none">
+      <strong>💡 תשובת המומחה:</strong> המים החמים שהגיעו מזרחה חסמו את עליית המים הקרים מעומק האוקיינוס
+      (תהליך שנקרא upwelling). מים קרים אלה עשירים בפלנקטון — בסיס שרשרת המזון של הדגים.
+      ללא אספקת מזון — הדגים פשוט עוזבים.
+    </div>
+  </div>
+
+  <button class="btn-primary" id="btn-complete-tl" onclick="completeTimeline()" style="display:none">
+    ✅ סיים שלבים 4–5 וחזור ללוח
+  </button>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     מסך ENSO (שלבים 6–7)
+═══════════════════════════════════════════ -->
+<section id="screen-enso" class="screen">
+  <div class="stage-header">
+    <button class="btn-back" onclick="showDashboard()">← לוח מחוונים</button>
+    <div class="stage-badges">
+      <span class="stage-badge" id="ebadge-6">שלב 6</span>
+      <span class="stage-badge" id="ebadge-7">שלב 7</span>
+    </div>
+  </div>
+
+  <h2 class="stage-title">מחזור ENSO — המטוטלת האקלימית</h2>
+  <p class="stage-tagline">התופעה מתנדנדת בין שלושה מצבים בקצב של 3–7 שנים. הזזה סרגל הרוחות וצפה בעולם משתנה.</p>
+
+  <div class="enso-layout">
+    <!-- מטוטלת -->
+    <div class="pendulum-section">
+      <div class="pend-state-labels">
+        <span class="psl cold" id="psl-lanina">❄ לה ניניה</span>
+        <span class="psl neutral" id="psl-normal">⚖ רגיל</span>
+        <span class="psl warm" id="psl-elnino">🔥 אל ניניו</span>
+      </div>
+      <svg id="pendulum-svg" viewBox="0 0 300 290" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="ball-grad-warm" cx="40%" cy="35%" r="60%">
+            <stop offset="0%" stop-color="#FF8C69"/>
+            <stop offset="100%" stop-color="#C1440E"/>
+          </radialGradient>
+          <radialGradient id="ball-grad-cold" cx="40%" cy="35%" r="60%">
+            <stop offset="0%" stop-color="#64B5F6"/>
+            <stop offset="100%" stop-color="#0D47A1"/>
+          </radialGradient>
+          <radialGradient id="ball-grad-neutral" cx="40%" cy="35%" r="60%">
+            <stop offset="0%" stop-color="#4DD0E1"/>
+            <stop offset="100%" stop-color="#00838F"/>
+          </radialGradient>
+        </defs>
+        <!-- נקודת ציר -->
+        <circle cx="150" cy="28" r="9" fill="#90CAF9" stroke="#E0F2FE" stroke-width="2"/>
+        <!-- מוט -->
+        <line id="pend-rod" x1="150" y1="28" x2="150" y2="225" stroke="#90CAF9" stroke-width="3.5" stroke-linecap="round"/>
+        <!-- כדור -->
+        <circle id="pend-ball" cx="150" cy="225" r="32" fill="url(#ball-grad-neutral)" stroke="#48CAE4" stroke-width="3"/>
+        <text id="pend-emoji" x="150" y="231" text-anchor="middle" font-size="20">⚖</text>
+        <!-- קווי סקאלה -->
+        <line x1="45" y1="28" x2="45" y2="260" stroke="#1E3A5F" stroke-width="1" stroke-dasharray="5,4"/>
+        <line x1="255" y1="28" x2="255" y2="260" stroke="#1E3A5F" stroke-width="1" stroke-dasharray="5,4"/>
+        <!-- תוויות -->
+        <text x="45" y="272" text-anchor="middle" fill="#48CAE4" font-size="10" font-family="Arial">לה ניניה ❄</text>
+        <text x="150" y="272" text-anchor="middle" fill="#90CAF9" font-size="10" font-family="Arial">רגיל ⚖</text>
+        <text x="255" y="272" text-anchor="middle" fill="#FF8C69" font-size="10" font-family="Arial">אל ניניו 🔥</text>
+        <!-- קשת תנועה -->
+        <path d="M 70,220 Q 150,170 230,220" stroke="#263E55" stroke-width="1.5" fill="none" stroke-dasharray="3,3"/>
+      </svg>
+
+      <div class="pend-controls">
+        <label class="pend-ctrl-label">עוצמת רוחות הסחר:</label>
+        <div class="pend-slider-row">
+          <span class="pend-sl-end warm-sl">חלשות 🔥</span>
+          <input type="range" id="wind-strength" min="-2" max="2" step="0.05" value="0"
+                 class="enso-slider" oninput="updatePendulum(this.value)">
+          <span class="pend-sl-end cold-sl">❄ חזקות</span>
+        </div>
+        <div class="enso-state-display" id="enso-state-disp">מצב: <strong>רגיל</strong></div>
+      </div>
+    </div>
+
+    <!-- השפעות עולמיות -->
+    <div class="world-effects-section">
+      <h3>🌍 השפעות עולמיות</h3>
+      <div class="effects-grid">
+        <div class="effect-card" id="eff-aus">
+          <div class="eff-region">🦘 אוסטרליה ואינדונזיה</div>
+          <div class="eff-status" id="eff-aus-s">⚖ גשמים ממוצעים</div>
+        </div>
+        <div class="effect-card" id="eff-sam">
+          <div class="eff-region">🌊 דרום אמריקה (פרו/אקוודור)</div>
+          <div class="eff-status" id="eff-sam-s">⚖ מזג אוויר רגיל</div>
+        </div>
+        <div class="effect-card" id="eff-ind">
+          <div class="eff-region">🌏 דרום אסיה (הודו)</div>
+          <div class="eff-status" id="eff-ind-s">⚖ מונסון רגיל</div>
+        </div>
+        <div class="effect-card" id="eff-eaf">
+          <div class="eff-region">🦁 מזרח אפריקה</div>
+          <div class="eff-status" id="eff-eaf-s">⚖ רגיל</div>
+        </div>
+        <div class="effect-card" id="eff-nam">
+          <div class="eff-region">🦅 צפון אמריקה</div>
+          <div class="eff-status" id="eff-nam-s">⚖ חורף ממוצע</div>
+        </div>
+        <div class="effect-card" id="eff-isr">
+          <div class="eff-region">🇮🇱 ישראל ואזורנו</div>
+          <div class="eff-status" id="eff-isr-s">⚖ השפעה עקיפה ומורכבת</div>
+        </div>
+      </div>
+      <div class="super-note" id="super-note" style="display:none">
+        ⚠ <strong>סופר אל ניניו!</strong> מצב קיצוני — ההשפעות מתעצמות פי כמה.
+        אירועי 1997–98 ו-2015–16 גרמו לאסונות טבע בהיקף עולמי.
+      </div>
+    </div>
+  </div>
+
+  <!-- שאלה פתוחה -->
+  <div class="question-block q-open" id="q-enso" style="display:none">
+    <div class="q-header">💭 רגע לחשיבה</div>
+    <p class="q-text">מדוע בצורת קשה באוסטרליה קשורה לשיטפונות בפרו בו-זמנית?</p>
+    <textarea class="open-textarea" id="ans-enso" placeholder="כתוב את תשובתך כאן..."></textarea>
+    <button class="btn-secondary" onclick="submitOpen('enso')">שלח תשובה</button>
+    <div class="expert-ans" id="exp-enso" style="display:none">
+      <strong>💡 תשובת המומחה:</strong> מחזור ווקר מקשר בין שני הצדדים — כשהמים החמים עוברים מזרחה,
+      הגשמים עוברים איתם. מה שהיה ה"צד הגשום" (מערב — אוסטרליה, אינדונזיה) הופך לצחיח,
+      ומה שהיה צחיח (מזרח — פרו, אקוודור) מקבל שיטפונות. זו "מטוטלת" שאחד הצדדים תמיד
+      משלם את המחיר של הצד השני.
+    </div>
+  </div>
+
+  <button class="btn-primary" id="btn-complete-enso" onclick="completeENSO()" style="display:none">
+    ✅ סיים שלבים 6–7 וחזור ללוח
+  </button>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     מסך טכנולוגיה (שלב 8)
+═══════════════════════════════════════════ -->
+<section id="screen-tech" class="screen">
+  <div class="stage-header">
+    <button class="btn-back" onclick="showDashboard()">← לוח מחוונים</button>
+    <span class="stage-badge" id="tbadge-8-single">שלב 8</span>
+  </div>
+
+  <h2 class="stage-title">משימת הבלש האקלימי</h2>
+  <p class="stage-tagline">טכנולוגיה מודרנית מאפשרת לחזות אל ניניו עד שנה מראש — אבל צריך נתונים. לחץ על כל מצוף לאיסוף.</p>
+
+  <div class="tech-mission-wrap">
+    <div class="mission-header">
+      <div class="mission-count">📡 נאספו: <strong><span id="buoy-count">0</span></strong> / 4 מצופים</div>
+    </div>
+
+    <!-- מפת האוקיינוס עם מצופים — direction:ltr לדיוק גיאוגרפי -->
+    <div class="tech-ocean-map" id="tech-map" style="direction:ltr">
+      <div class="tech-map-label west-lbl">🌴 מערב — אינדונזיה</div>
+      <div class="tech-map-label east-lbl">🐟 מזרח — פרו</div>
+
+      <div class="buoy" id="buoy-1" style="left:8%;top:38%" onclick="collectBuoy(1)">
+        <div class="buoy-pulse"></div>
+        <div class="buoy-icon">📡</div>
+        <div class="buoy-name">TAO‑W1</div>
+      </div>
+      <div class="buoy" id="buoy-2" style="left:31%;top:56%" onclick="collectBuoy(2)">
+        <div class="buoy-pulse"></div>
+        <div class="buoy-icon">📡</div>
+        <div class="buoy-name">TAO‑C1</div>
+      </div>
+      <div class="buoy" id="buoy-3" style="left:59%;top:33%" onclick="collectBuoy(3)">
+        <div class="buoy-pulse"></div>
+        <div class="buoy-icon">📡</div>
+        <div class="buoy-name">TAO‑C2</div>
+      </div>
+      <div class="buoy" id="buoy-4" style="left:83%;top:52%" onclick="collectBuoy(4)">
+        <div class="buoy-pulse"></div>
+        <div class="buoy-icon">📡</div>
+        <div class="buoy-name">TAO‑E1</div>
+      </div>
+
+      <!-- פופ-אפ נתוני מצוף -->
+      <div class="buoy-popup" id="buoy-popup" style="display:none">
+        <div class="popup-header">
+          <span id="popup-buoy-name">TAO‑W1</span>
+          <button class="popup-close" onclick="closeBuoyPopup()">✕</button>
+        </div>
+        <div class="popup-data" id="popup-data-content"></div>
+      </div>
+    </div>
+
+    <!-- לוח נתונים -->
+    <div class="tech-data-panel" id="tech-data-panel">
+      <h3>📊 לוח נתונים שנאספו</h3>
+      <div id="data-rows">
+        <p class="data-placeholder">לחץ על מצוף באוקיינוס לאיסוף נתונים...</p>
+      </div>
+    </div>
+
+    <!-- ניתוח — מופיע אחרי 4 מצופים -->
+    <div class="tech-analysis" id="tech-analysis" style="display:none">
+      <h3>🔬 ניתוח ותחזית</h3>
+      <div class="analysis-findings">
+        <div class="finding">📈 טמפרטורת פני הים עולה <strong>ממערב למזרח</strong></div>
+        <div class="finding">🌬️ עוצמת רוחות הסחר <strong>נמוכה מהממוצע ב-18%</strong></div>
+        <div class="finding">🛰️ לוויין JASON‑3 מאשר: גובה פני ים מוגבה במרכז הפסיפי</div>
+        <div class="finding finding-conclusion">
+          ✅ <strong>תחזית: סיכוי של 75% לאל ניניו בחודשים הקרובים</strong>
+        </div>
+      </div>
+      <div class="tech-tools-info">
+        <h4>הכלים בשימוש:</h4>
+        <div class="tools-row">
+          <span class="tool-chip">📡 מצופי TAO/TRITON</span>
+          <span class="tool-chip">🛰️ לוויינים (JASON-3)</span>
+          <span class="tool-chip">🗺️ GIS אוקיינוגרפי</span>
+          <span class="tool-chip">💻 מודלים חישוביים</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <button class="btn-primary" id="btn-complete-tech" onclick="completeTech()" style="display:none">
+    ✅ סיים שלב 8 וחזור ללוח
+  </button>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     מסך ישראל (שלב 9)
+═══════════════════════════════════════════ -->
+<section id="screen-israel" class="screen">
+  <div class="stage-header">
+    <button class="btn-back" onclick="showDashboard()">← לוח מחוונים</button>
+    <span class="stage-badge" id="ibadge-9">שלב 9</span>
+  </div>
+
+  <h2 class="stage-title">ישראל — ההשפעה העקיפה</h2>
+  <p class="stage-tagline">ישראל רחוקה מהפסיפיק, אבל אל ניניו עדיין מגיע אלינו — בצורה עקיפה ולא עקבית</p>
+
+  <div class="israel-wrap">
+    <div class="israel-intro">
+      <p>לפניך שלוש שנות אל ניניו. בחן מה קרה בישראל בכל אחת מהן — שים לב לתוצאה.</p>
+    </div>
+
+    <div class="scenario-btns">
+      <button class="sc-btn" id="sc-1997" onclick="showScenario('1997')">
+        <span class="sc-year">1997–98</span>
+        <span class="sc-type">🔥 סופר אל ניניו</span>
+      </button>
+      <button class="sc-btn" id="sc-2015" onclick="showScenario('2015')">
+        <span class="sc-year">2015–16</span>
+        <span class="sc-type">🌡️ אל ניניו חזק</span>
+      </button>
+      <button class="sc-btn" id="sc-2009" onclick="showScenario('2009')">
+        <span class="sc-year">2009–10</span>
+        <span class="sc-type">🌊 אל ניניו מתון</span>
+      </button>
+    </div>
+
+    <div class="scenario-display" id="scenario-display" style="display:none"></div>
+
+    <div class="israel-key-msg" id="israel-key-msg" style="display:none">
+      <div class="key-msg-inner">
+        <h3>🔑 המסר המרכזי</h3>
+        <p>
+          <strong>שימו לב — אותה תופעה, שלוש תוצאות שונות.</strong>
+          הקשר בין אל ניניו לאקלים ישראל <strong>אינו חד-משמעי</strong>.
+        </p>
+        <p>
+          מזג האוויר בישראל מושפע בעיקר ממערכות לחץ מאירופה ומהאטלנטי.
+          אל ניניו הוא גורם נוסף אך לא יחיד — ולכן החיזוי כאן קשה במיוחד.
+        </p>
+      </div>
+    </div>
+
+    <!-- שאלה סגורה -->
+    <div class="question-block q-closed" id="q-isr" style="display:none">
+      <div class="q-header">🧠 שאלת חשיבה</div>
+      <p class="q-text">מדוע קשה לחזות את השפעת אל ניניו על מזג האוויר בישראל?</p>
+      <div class="mc-opts">
+        <button class="mc-opt" data-ok="false" onclick="answerMC(this,'q-isr','isr-done')">כי ישראל קרובה מדי לאוקיינוס הפסיפי</button>
+        <button class="mc-opt" data-ok="true"  onclick="answerMC(this,'q-isr','isr-done')">כי מזג האוויר כאן מושפע מגורמים נוספים — אל ניניו הוא רק אחד מהם</button>
+        <button class="mc-opt" data-ok="false" onclick="answerMC(this,'q-isr','isr-done')">כי אל ניניו לא משפיע כלל על אזורנו</button>
+      </div>
+      <div class="q-feedback" id="fb-q-isr"></div>
+    </div>
+  </div>
+
+  <button class="btn-primary" id="btn-complete-isr" onclick="completeIsrael()" style="display:none">
+    ✅ סיים שלב 9 וחזור ללוח
+  </button>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     מסך סיום
+═══════════════════════════════════════════ -->
+<section id="screen-finale" class="screen">
+  <div class="finale-wrap">
+    <div class="finale-header">
+      <div class="finale-badge-anim">🎓</div>
+      <h1>כל הכבוד, מטאורולוג!</h1>
+      <p class="finale-sub">השלמת את כל 9 תחנות מרכז הבקרה האקלימי</p>
+    </div>
+
+    <div class="expert-report-section">
+      <h2>📋 דו"ח המומחה שלך</h2>
+      <div class="report-context">
+        <strong>הנתונים המתקבלים ממצופי הים:</strong>
+        טמפרטורת פני הים באזור 3.4 של הפסיפיק המרכזי עלתה ב-1.4°C מעל הממוצע הרב-שנתי.
+        רוחות הסחר נמדדות כחלשות מהרגיל ב-20%.
+      </div>
+      <p class="report-prompt">בהתבסס על כל מה שלמדת — נסח משפט אחד שמתאר את מצב האוקיינוס ואת תחזיתך:</p>
+      <textarea id="expert-report" class="expert-report-field"
+                placeholder='לדוגמה: "האוקיינוס נמצא כעת במצב אל ניניו מתהווה — המים החמים בפסיפיק המרכזי צפויים להשפיע על..."'></textarea>
+      <button class="btn-primary" onclick="submitReport()">הגש דו"ח ←</button>
+    </div>
+
+    <div class="report-done" id="report-done" style="display:none">
+      <div class="celebrate">🌊 🌏 🎉</div>
+      <h2>הדו"ח הוגש בהצלחה!</h2>
+      <div class="mission-checklist">
+        <div class="mc-item">✅ הבנת את הכוחות הפיזיקליים — לחץ אוויר, קוריוליס, רוחות סחר</div>
+        <div class="mc-item">✅ ראית את היפוך המערכת בין מצב רגיל לאל ניניו</div>
+        <div class="mc-item">✅ הכרת את מחזור ENSO וההשפעות העולמיות</div>
+        <div class="mc-item">✅ השתמשת בכלי טכנולוגיה לאיסוף ופרשנות נתונים</div>
+        <div class="mc-item">✅ הבנת מדוע ההשפעה על ישראל מורכבת ולא ודאית</div>
+      </div>
+      <button class="btn-secondary" onclick="showDashboard()">חזור ללוח המחוונים</button>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     מודאל מילון מושגים
+═══════════════════════════════════════════ -->
+<div class="modal-overlay" id="glossary-modal" style="display:none" onclick="closeGlossary(event)">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2>📖 מילון מושגים</h2>
+      <button class="modal-close" onclick="closeGlossary()">✕</button>
+    </div>
+    <div class="glossary-list">
+      <div class="gl-item">
+        <h4>לחץ ברומטרי (Barometric Pressure)</h4>
+        <p>משקל עמוד האוויר הפועל על פני השטח. H = לחץ גבוה (אוויר יורד, שמיים צלולים);
+        L = לחץ נמוך (אוויר עולה, עננות וגשם). הפרש לחצים הוא הדלק שמניע רוח.</p>
+      </div>
+      <div class="gl-item">
+        <h4>כוח קוריוליס (Coriolis Effect)</h4>
+        <p>כוח ויזואלי הנובע מסיבוב כדור הארץ. מסיט עצמים נעים ימינה בחצי הכדור הצפוני
+        ושמאלה בדרומי. אחראי לסיבוב של סופות וטייפונים ולכיוון הקבוע של רוחות הסחר.</p>
+      </div>
+      <div class="gl-item">
+        <h4>רוחות הסחר (Trade Winds)</h4>
+        <p>רוחות קבועות הנושבות ממזרח למערב לאורך קו המשווה. אחראיות לצבירת מים חמים
+        במערב האוקיינוס הפסיפי, ולהקמת הטרמוקליין (שכבת הטמפרטורה) שמאפשרת שפע דגים בפרו.</p>
+      </div>
+      <div class="gl-item">
+        <h4>מחזור ווקר (Walker Circulation)</h4>
+        <p>תא הסעה אטמוספרי מעל האוקיינוס הפסיפי: אוויר חם-לח עולה מעל המים החמים במערב,
+        זורם מזרחה בגובה הטרופוספרה, יורד בחוף פרו (יבש), וחוזר מערבה על פני הים כרוחות סחר.</p>
+      </div>
+      <div class="gl-item">
+        <h4>ENSO</h4>
+        <p>El Niño–Southern Oscillation — המחזור הגדול שמשלב שינויים ים-אוויר:
+        לה ניניה (קר, רוחות חזקות) ↔ רגיל ↔ אל ניניו (חם, רוחות חלשות). קצב מחזור: 3–7 שנים.</p>
+      </div>
+      <div class="gl-item">
+        <h4>לה ניניה (La Niña)</h4>
+        <p>ה"צד הקר" של מחזור ENSO — רוחות סחר חזקות במיוחד, מים קרים חריגים בפרו,
+        גשמים מוגברים באוסטרליה ואינדונזיה, בצורת בדרום אמריקה.</p>
+      </div>
+      <div class="gl-item">
+        <h4>מצופי TAO/TRITON</h4>
+        <p>רשת של כ-70 מצופים לאורך קו המשווה הפסיפי. מודדים טמפרטורה, מלחות, לחות,
+        רוחות וגובה פני הים בזמן אמת — עמוד השדרה של מערכת חיזוי אל ניניו.</p>
+      </div>
+      <div class="gl-item">
+        <h4>זרם סילון (Jet Stream)</h4>
+        <p>זרמי אוויר מהירים (300–500 קמ"ש) בגובה 8–12 ק"מ. אל ניניו משנה את מסלולם
+        ומשפיע על מזג האוויר בצפון אמריקה, אירופה וארץ ישראל — בדרך עקיפה ומורכבת.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
